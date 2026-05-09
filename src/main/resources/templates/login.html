@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 工单运维管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login-body">
+<main class="login-shell">
+    <section class="login-hero">
+        <span class="eyebrow">运维流程协同平台</span>
+        <h1>让报修受理、任务分派和处理闭环更清晰。</h1>
+        <p>
+            面向普通用户、运维人员和系统管理员的统一入口，覆盖工单提交、流转跟踪、
+            处理记录和统计分析。
+        </p>
+        <div class="hero-grid">
+            <article class="glass-card">
+                <strong>流程在线化</strong>
+                <p>从工单创建到关闭，全过程留痕。</p>
+            </article>
+            <article class="glass-card">
+                <strong>角色边界清晰</strong>
+                <p>用户、运维、管理员各司其职。</p>
+            </article>
+            <article class="glass-card">
+                <strong>数据可追踪</strong>
+                <p>状态、优先级、处理记录统一查询。</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="panel-header">
+            <span class="eyebrow">账号登录</span>
+            <h2>进入系统</h2>
+            <p>初始账号：`admin` / `engineer` / `zhangsan`，密码均为 `123456`。</p>
+        </div>
+
+        <form class="form-stack" th:action="@{/login}" th:object="${loginForm}" method="post">
+            <label>
+                <span>账号</span>
+                <input type="text" th:field="*{username}" placeholder="请输入账号">
+            </label>
+            <label>
+                <span>密码</span>
+                <input type="password" th:field="*{password}" placeholder="请输入密码">
+            </label>
+            <div class="form-error" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}">
+                账号或密码错误
+            </div>
+            <div class="form-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+            <div class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+            <button class="primary-btn" type="submit">登录系统</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

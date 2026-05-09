@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工单中心 - 工单运维管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-body">
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('tickets')}"></div>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">工单追踪</span>
+                <h2>工单中心</h2>
+            </div>
+            <a class="primary-btn" th:href="@{/tickets/new}">提交新工单</a>
+        </header>
+
+        <div class="flash-success" th:if="${success}" th:text="${success}">工单已提交</div>
+
+        <section class="panel-card">
+            <div class="panel-head">
+                <h3 th:text="${currentUser.role.name() == 'USER' ? '我提交的工单' : (currentUser.role.name() == 'ENGINEER' ? '分配给我的工单' : '全部工单')}">全部工单</h3>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>工单编号</th>
+                        <th>标题</th>
+                        <th>分类</th>
+                        <th>优先级</th>
+                        <th>状态</th>
+                        <th>提交人</th>
+                        <th>受理人</th>
+                        <th>更新时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ticket : ${tickets}">
+                        <td th:text="${ticket.code}">WO202605080001</td>
+                        <td th:text="${ticket.title}">办公区网络间歇性掉线</td>
+                        <td th:text="${ticket.category.name}">网络故障</td>
+                        <td th:text="${ticket.priority.label}">高</td>
+                        <td><span class="status-badge" th:text="${ticket.status.label}" th:classappend="${' status-' + #strings.toLowerCase(ticket.status.name())}">处理中</span></td>
+                        <td th:text="${ticket.creator.realName}">张三</td>
+                        <td th:text="${ticket.assignee != null ? ticket.assignee.realName : '待分派'}">李运维</td>
+                        <td th:text="${#temporals.format(ticket.updatedAt, 'yyyy-MM-dd HH:mm')}">2026-05-08 10:00</td>
+                        <td><a class="text-link" th:href="@{'/tickets/' + ${ticket.id}}">查看详情</a></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(tickets)}">
+                        <td colspan="9" class="empty-cell">暂无工单记录</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

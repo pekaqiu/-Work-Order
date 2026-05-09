@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工单详情 - 工单运维管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-body">
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('tickets')}"></div>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">工单详情</span>
+                <h2 th:text="${ticket.title}">办公区网络间歇性掉线</h2>
+            </div>
+            <a class="ghost-btn" th:href="@{/tickets}">返回工单中心</a>
+        </header>
+
+        <div class="flash-success" th:if="${success}" th:text="${success}">工单状态已更新</div>
+
+        <section class="detail-layout">
+            <article class="panel-card">
+                <div class="detail-meta">
+                    <div>
+                        <span class="eyebrow">工单编号</span>
+                        <strong th:text="${ticket.code}">WO202605080001</strong>
+                    </div>
+                    <div>
+                        <span class="eyebrow">当前状态</span>
+                        <span class="status-badge" th:text="${ticket.status.label}" th:classappend="${' status-' + #strings.toLowerCase(ticket.status.name())}">处理中</span>
+                    </div>
+                    <div>
+                        <span class="eyebrow">优先级</span>
+                        <strong th:text="${ticket.priority.label}">高</strong>
+                    </div>
+                    <div>
+                        <span class="eyebrow">工单分类</span>
+                        <strong th:text="${ticket.category.name}">网络故障</strong>
+                    </div>
+                </div>
+
+                <div class="description-box">
+                    <h3>问题描述</h3>
+                    <p th:text="${ticket.description}">三楼办公区从上午开始出现断网。</p>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-item" th:each="log : ${logs}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <strong th:text="${log.operator.realName + ' · ' + log.statusAfter.label}">李运维 · 处理中</strong>
+                            <p th:text="${log.content}">已完成交换机端口排查。</p>
+                            <time th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm')}">2026-05-08 10:20</time>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel-card" th:if="${currentUser.role.name() != 'USER'}">
+                <div class="panel-head">
+                    <h3>处理工单</h3>
+                </div>
+                <form class="form-stack" th:action="@{'/tickets/' + ${ticket.id} + '/update'}" th:object="${ticketUpdateForm}" method="post">
+                    <label th:if="${currentUser.role.name() == 'ADMIN'}">
+                        <span>指派运维人员</span>
+                        <select th:field="*{assigneeId}">
+                            <option value="">保持当前受理人</option>
+                            <option th:each="engineer : ${engineers}" th:value="${engineer.id}" th:text="${engineer.realName + ' / ' + engineer.department}"></option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>状态调整</span>
+                        <select th:field="*{status}">
+                            <option value="">保持当前状态</option>
+                            <option th:each="status : ${statuses}" th:value="${status}" th:text="${status.label}"></option>
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>处理记录</span>
+                        <textarea th:field="*{content}" rows="7" placeholder="请填写本次处理动作、定位结果或后续计划"></textarea>
+                        <em th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="form-error"></em>
+                    </label>
+
+                    <button class="primary-btn" type="submit">保存处理记录</button>
+                </form>
+            </article>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

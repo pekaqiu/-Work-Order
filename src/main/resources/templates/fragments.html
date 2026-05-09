@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="sidebar" th:fragment="sidebar(currentPath)">
+    <div class="brand">
+        <div class="brand-mark">WO</div>
+        <div>
+            <h1>工单运维管理系统</h1>
+            <p>流程清晰 · 协同闭环</p>
+        </div>
+    </div>
+
+    <div class="user-panel">
+        <span class="eyebrow">当前账号</span>
+        <strong th:text="${currentUser.realName}">张三</strong>
+        <span th:text="${currentUser.role.label + ' / ' + currentUser.department}">普通用户 / 教务处</span>
+    </div>
+
+    <nav class="nav-list">
+        <a th:href="@{/dashboard}" th:classappend="${currentPath == 'dashboard'} ? ' active'">
+            <span>概览看板</span>
+        </a>
+        <a th:href="@{/tickets}" th:classappend="${currentPath == 'tickets'} ? ' active'">
+            <span>工单中心</span>
+        </a>
+        <a th:href="@{/tickets/new}" th:classappend="${currentPath == 'new-ticket'} ? ' active'">
+            <span>提交工单</span>
+        </a>
+        <a th:if="${currentUser.role.name() == 'ADMIN'}" th:href="@{/admin}" th:classappend="${currentPath == 'admin'} ? ' active'">
+            <span>系统管理</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <form th:action="@{/logout}" method="post">
+            <button class="ghost-btn" type="submit">退出登录</button>
+        </form>
+    </div>
+</aside>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.firecrawl/
+data/
+node_modules/
+playwright/
+target/
+test-results/
+
+AGENTS.md
+app-run.log
+package-lock.json
+package.json
+playwright.config.js

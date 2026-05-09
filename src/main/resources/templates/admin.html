@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统管理 - 工单运维管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="app-body">
+<div class="app-shell">
+    <div th:replace="~{fragments :: sidebar('admin')}"></div>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">系统维护</span>
+                <h2>系统管理</h2>
+            </div>
+        </header>
+
+        <div class="flash-success" th:if="${success}" th:text="${success}">公告已发布</div>
+
+        <section class="dashboard-grid">
+            <article class="panel-card">
+                <div class="panel-head">
+                    <h3>账号与角色</h3>
+                </div>
+                <div class="user-cards">
+                    <article class="user-card" th:each="user : ${users}">
+                        <strong th:text="${user.realName}">系统管理员</strong>
+                        <span th:text="${user.role.label}">系统管理员</span>
+                        <p th:text="${user.department + ' · ' + user.phone}">信息中心 · 13800000001</p>
+                    </article>
+                </div>
+            </article>
+
+            <article class="panel-card">
+                <div class="panel-head">
+                    <h3>发布公告</h3>
+                </div>
+                <form class="form-stack" th:action="@{/admin/announcements}" th:object="${announcementForm}" method="post">
+                    <label>
+                        <span>公告标题</span>
+                        <input type="text" th:field="*{title}" placeholder="请输入公告标题">
+                        <em th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="form-error"></em>
+                    </label>
+                    <label>
+                        <span>公告内容</span>
+                        <textarea th:field="*{content}" rows="6" placeholder="请输入公告内容"></textarea>
+                        <em th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="form-error"></em>
+                    </label>
+                    <button class="primary-btn" type="submit">发布公告</button>
+                </form>
+            </article>
+
+            <article class="panel-card">
+                <div class="panel-head">
+                    <h3>最近公告</h3>
+                </div>
+                <div class="notice-list">
+                    <article class="notice-item" th:each="item : ${announcements}">
+                        <strong th:text="${item.title}">系统使用提醒</strong>
+                        <p th:text="${item.content}">公告内容</p>
+                        <time th:text="${#temporals.format(item.publishTime, 'yyyy-MM-dd HH:mm')}">2026-05-08 09:30</time>
+                    </article>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
